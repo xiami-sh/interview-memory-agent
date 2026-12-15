@@ -1,0 +1,334 @@
+{
+  "name": "retrieval-eval-v1",
+  "description": "Synthetic offline retrieval evaluation set for Interview Memory Agent. Covers Agent, RAG, RL, CAD, database, cache, Judge and multi-turn memories.",
+  "cards": [
+    {
+      "id": "eval_agent_recovery",
+      "type": "interview_record",
+      "company": "示例公司A",
+      "role": "LLM Agent 算法实习生",
+      "round": "一面",
+      "topics": [
+        "Agent",
+        "工具调用",
+        "失败恢复"
+      ],
+      "questions": [
+        "工具调用失败时如何恢复？",
+        "重试和状态持久化怎么配合？"
+      ],
+      "answers": [
+        "按状态持久化重试，保证幂等。"
+      ],
+      "feedback": [
+        "故障恢复只讲了重试，没有讲幂等和状态持久化。"
+      ],
+      "weak_points": [
+        "失败恢复",
+        "幂等性"
+      ],
+      "source": "manual"
+    },
+    {
+      "id": "eval_agent_memory",
+      "type": "interview_record",
+      "company": "示例公司B",
+      "role": "Agent 开发实习生",
+      "round": "二面",
+      "topics": [
+        "Agent",
+        "Memory",
+        "上下文管理"
+      ],
+      "questions": [
+        "长对话中如何维护记忆？",
+        "记忆冲突怎么处理？"
+      ],
+      "feedback": [
+        "没有讲清记忆压缩和检索策略。"
+      ],
+      "weak_points": [
+        "上下文管理"
+      ],
+      "source": "manual"
+    },
+    {
+      "id": "eval_rag_retrieval",
+      "type": "interview_record",
+      "company": "示例公司C",
+      "role": "LLM 应用算法实习生",
+      "round": "一面",
+      "topics": [
+        "RAG",
+        "向量检索",
+        "重排"
+      ],
+      "questions": [
+        "RAG 召回率低怎么优化？",
+        "embedding 模型怎么选？"
+      ],
+      "feedback": [
+        "没有讲 chunk 策略和重排。"
+      ],
+      "weak_points": [
+        "评估指标"
+      ],
+      "source": "manual"
+    },
+    {
+      "id": "eval_grpo_rl",
+      "type": "interview_record",
+      "company": "示例公司D",
+      "role": "Agentic RL 实习生",
+      "round": "一面",
+      "topics": [
+        "GRPO",
+        "强化学习",
+        "奖励设计"
+      ],
+      "questions": [
+        "GRPO 和 PPO 的区别？",
+        "奖励稀疏和信用分配怎么办？"
+      ],
+      "feedback": [
+        "公式推导不够熟悉。"
+      ],
+      "weak_points": [
+        "信用分配"
+      ],
+      "source": "manual"
+    },
+    {
+      "id": "eval_cad_agent",
+      "type": "interview_record",
+      "company": "示例车企",
+      "role": "工业 CAD Agent 实习生",
+      "round": "一面",
+      "topics": [
+        "CAD-IR",
+        "Expert Skill",
+        "CATIA-MCP"
+      ],
+      "questions": [
+        "如何把专家流程变成 Skill？",
+        "CAD-IR 中间表示怎么设计？"
+      ],
+      "feedback": [
+        "项目背景太长，结论不够前置。"
+      ],
+      "weak_points": [
+        "结论先行"
+      ],
+      "source": "manual"
+    },
+    {
+      "id": "eval_mysql_index",
+      "type": "interview_record",
+      "company": "示例公司E",
+      "role": "后端开发实习生",
+      "round": "一面",
+      "topics": [
+        "MySQL",
+        "索引优化",
+        "慢查询"
+      ],
+      "questions": [
+        "慢查询怎么排查？",
+        "联合索引最左前缀是什么？"
+      ],
+      "feedback": [
+        "执行计划讲得不够细。"
+      ],
+      "weak_points": [
+        "索引设计"
+      ],
+      "source": "manual"
+    },
+    {
+      "id": "eval_prompt_cache",
+      "type": "interview_record",
+      "company": "示例公司F",
+      "role": "LLM Infra 实习生",
+      "round": "一面",
+      "topics": [
+        "Prompt Cache",
+        "上下文压缩",
+        "前缀稳定"
+      ],
+      "questions": [
+        "如何提高 Prompt Cache 命中率？",
+        "上下文压缩怎么做？"
+      ],
+      "feedback": [
+        "指标口径不清晰。"
+      ],
+      "weak_points": [
+        "指标口径"
+      ],
+      "source": "manual"
+    },
+    {
+      "id": "eval_eval_judge",
+      "type": "interview_record",
+      "company": "示例公司G",
+      "role": "评测算法实习生",
+      "round": "一面",
+      "topics": [
+        "LLM-as-Judge",
+        "评测",
+        "人机一致率"
+      ],
+      "questions": [
+        "如何评估 Judge 的可信度？",
+        "人机一致率怎么统计？"
+      ],
+      "feedback": [
+        "缺少误判和漏判分析。"
+      ],
+      "weak_points": [
+        "评分协议"
+      ],
+      "source": "manual"
+    },
+    {
+      "id": "eval_python_basics",
+      "type": "interview_record",
+      "company": "示例公司H",
+      "role": "算法实习生",
+      "round": "一面",
+      "topics": [
+        "Python",
+        "并发",
+        "数据结构"
+      ],
+      "questions": [
+        "GIL 是什么？",
+        "如何实现线程池？"
+      ],
+      "feedback": [
+        "基础概念表达不准确。"
+      ],
+      "weak_points": [
+        "Python 基础"
+      ],
+      "source": "manual"
+    },
+    {
+      "id": "eval_multiturn",
+      "type": "interview_record",
+      "company": "示例公司I",
+      "role": "Agent 算法实习生",
+      "round": "二面",
+      "topics": [
+        "多轮对话",
+        "工具调用",
+        "状态管理"
+      ],
+      "questions": [
+        "多轮工具调用如何管理状态？",
+        "如何避免重复调用？"
+      ],
+      "feedback": [
+        "没有讲失败后的状态恢复。"
+      ],
+      "weak_points": [
+        "状态管理"
+      ],
+      "source": "manual"
+    }
+  ],
+  "queries": [
+    {
+      "query": "工具调用失败怎么恢复",
+      "relevant_ids": [
+        "eval_agent_recovery"
+      ]
+    },
+    {
+      "query": "长对话中怎么维护记忆和上下文",
+      "relevant_ids": [
+        "eval_agent_memory"
+      ]
+    },
+    {
+      "query": "RAG 召回率低怎么优化，embedding 和重排怎么选",
+      "relevant_ids": [
+        "eval_rag_retrieval"
+      ]
+    },
+    {
+      "query": "GRPO 奖励稀疏 信用分配",
+      "relevant_ids": [
+        "eval_grpo_rl"
+      ]
+    },
+    {
+      "query": "CAD-IR Expert Skill CATIA-MCP 设计",
+      "relevant_ids": [
+        "eval_cad_agent"
+      ]
+    },
+    {
+      "query": "MySQL 慢查询 索引优化 最左前缀",
+      "relevant_ids": [
+        "eval_mysql_index"
+      ]
+    },
+    {
+      "query": "Prompt Cache 命中率 上下文压缩 前缀稳定",
+      "relevant_ids": [
+        "eval_prompt_cache"
+      ]
+    },
+    {
+      "query": "Judge 可信度 人机一致率 评测",
+      "relevant_ids": [
+        "eval_eval_judge"
+      ]
+    },
+    {
+      "query": "Python GIL 线程池 基础",
+      "relevant_ids": [
+        "eval_python_basics"
+      ]
+    },
+    {
+      "query": "多轮工具调用 状态管理 重复调用",
+      "relevant_ids": [
+        "eval_multiturn"
+      ]
+    },
+    {
+      "query": "工具调用 失败恢复 状态管理",
+      "relevant_ids": [
+        "eval_agent_recovery",
+        "eval_multiturn"
+      ]
+    },
+    {
+      "query": "上下文压缩 Prompt Cache 记忆",
+      "relevant_ids": [
+        "eval_agent_memory",
+        "eval_prompt_cache"
+      ]
+    },
+    {
+      "query": "线上请求超时后怎么保证任务最终完成",
+      "relevant_ids": [
+        "eval_agent_recovery"
+      ]
+    },
+    {
+      "query": "模型评分标准升级后怎么避免分数漂移",
+      "relevant_ids": [
+        "eval_eval_judge"
+      ]
+    },
+    {
+      "query": "知识库搜不准怎么提升检索效果",
+      "relevant_ids": [
+        "eval_rag_retrieval"
+      ]
+    }
+  ]
+}

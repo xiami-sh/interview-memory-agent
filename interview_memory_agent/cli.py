@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import List, Optional
 
 from .agents import BackendError, build_weekly_plan, create_backend, generate_mock_interview, match_job, review_interview
+from .evaluation import DEFAULT_CASES_PATH, evaluate_retrieval, format_report
 from .models import MemoryCard, new_memory_id
 from .parsing import parse_import_file
 from .privacy import AuditLog, PrivacyError
@@ -187,6 +188,26 @@ def cmd_audit(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_eval(args: argparse.Namespace) -> int:
+    cases = Path(args.cases) if args.cases else DEFAULT_CASES_PATH
+    result = evaluate_retrieval(cases)
+    if args.format == "json":
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    else:
+        print(format_report(result))
+    metrics = result["metrics"]
+    recall5 = metrics["recall_at"]["5"]
+    mrr = metrics["mrr"]
+    failed = False
+    if args.min_recall5 is not None and recall5 < args.min_recall5:
+        print(f"Error: Recall@5 {recall5:.4f} < threshold {args.min_recall5:.4f}", file=sys.stderr)
+        failed = True
+    if args.min_mrr is not None and mrr < args.min_mrr:
+        print(f"Error: MRR {mrr:.4f} < threshold {args.min_mrr:.4f}", file=sys.stderr)
+        failed = True
+    return 1 if failed else 0
+
+
 def cmd_export(args: argparse.Namespace) -> int:
     store = MemoryStore(home=args.home)
     cards = store.list()
@@ -319,6 +340,13 @@ def build_parser() -> argparse.ArgumentParser:
     _add_home(p)
     p.add_argument("--tail", type=int, default=20)
     p.set_defaults(func=cmd_audit)
+
+    p = sub.add_parser("eval", help="运行离线检索评估（Recall@k / MRR）")
+    p.add_argument("--cases", default=None, help="评估集 JSON 路径")
+    p.add_argument("--format", choices=["text", "json"], default="text")
+    p.add_argument("--min-recall5", type=float, default=None, help="Recall@5 最低阈值")
+    p.add_argument("--min-mrr", type=float, default=None, help="MRR 最低阈值")
+    p.set_defaults(func=cmd_eval)
 
     p = sub.add_parser("export", help="导出全部记忆")
     _add_home(p)

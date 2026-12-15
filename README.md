@@ -3,7 +3,7 @@
 ![Status](https://img.shields.io/badge/status-v0.1%20MVP-1F4E79?style=flat-square)
 ![Privacy](https://img.shields.io/badge/privacy-local--first-0F766E?style=flat-square)
 ![Framework](https://img.shields.io/badge/framework-LazyLLM%20adapter-4F46E5?style=flat-square)
-![Tests](https://img.shields.io/badge/tests-24%20passed-15803D?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-27%20passed-15803D?style=flat-square)
 
 > 隐私优先的个人面试记忆与 Agent 系统，基于 LazyLLM 构建。
 >
@@ -147,6 +147,27 @@ ima delete <memory_id> --yes
 
 默认数据目录为 `~/.interview-memory-agent/`，可通过 `--home <dir>` 或环境变量 `IMA_HOME` 修改。
 
+## 离线检索评估
+
+仓库内置一份固定合成评估集 `evaluation/retrieval_cases.json`（10 条记忆卡片、15 条查询，覆盖 Agent、RAG、RL、CAD、数据库、Prompt Cache、Judge、多轮会话等主题），用于离线对比检索策略，不调用任何外部模型。
+
+```bash
+ima eval
+ima eval --format json --min-recall5 0.9 --min-mrr 0.8
+python3 scripts/evaluate_retrieval.py
+```
+
+当前基线结果：
+
+| 指标 | 结果 |
+| --- | ---: |
+| MRR | 0.8833 |
+| Recall@1 | 0.8000 |
+| Recall@3 | 0.8667 |
+| Recall@5 | 0.9333 |
+
+评估集为合成数据，仅用于回归对比与演示，不代表真实用户分布；改动 tokenizer、检索权重或 embedding 后可以重新运行，观察指标变化。
+
 ## 离线模式与 LazyLLM
 
 - **默认离线模式（`--backend offline`）**：使用确定性的本地模板与检索结果生成模拟题、复盘和计划，不发起任何网络请求。
@@ -179,6 +200,10 @@ interview-memory-agent/
 │   └── architecture.svg
 ├── examples/
 │   └── sample_interview.md
+├── evaluation/
+│   └── retrieval_cases.json  # 合成离线评估集
+├── scripts/
+│   └── evaluate_retrieval.py # 评估脚本
 ├── interview_memory_agent/
 │   ├── __init__.py
 │   ├── models.py            # MemoryCard schema 与校验
@@ -187,6 +212,7 @@ interview-memory-agent/
 │   ├── retrieval.py         # 标签 + 关键词 + 本地哈希向量混合检索
 │   ├── privacy.py           # 脱敏、外部调用门禁、审计日志
 │   ├── srs.py               # SM-2 间隔复习调度
+│   ├── evaluation.py        # Recall@k / MRR 离线评估
 │   ├── cli.py               # ima 命令行入口
 │   └── agents/
 │       ├── backend.py       # 离线 / LazyLLM 后端
@@ -195,7 +221,7 @@ interview-memory-agent/
 │       ├── reviewer.py      # 复盘教练
 │       ├── planner.py       # 复习规划
 │       └── matcher.py       # 岗位 JD 匹配
-└── tests/                   # 24 个 unittest 用例
+└── tests/                   # 27 个 unittest 用例
 ```
 
 ## 测试
@@ -204,7 +230,7 @@ interview-memory-agent/
 python3 -m unittest discover -s tests -v
 ```
 
-当前 24 个测试全部通过，覆盖模型校验、SQLite CRUD、脱敏与隐私门禁、混合检索排序、四个离线 Agent 工作流、SM-2 间隔复习、CLI 端到端流程以及 LazyLLM 调用必须获得显式同意。
+当前 27 个测试全部通过，覆盖模型校验、SQLite CRUD、脱敏与隐私门禁、混合检索排序、离线检索评估（Recall@k / MRR）、四个离线 Agent 工作流、SM-2 间隔复习、CLI 端到端流程以及 LazyLLM 调用必须获得显式同意。
 
 ## Roadmap
 
@@ -215,7 +241,7 @@ python3 -m unittest discover -s tests -v
 | v0.3 | 模拟面试官、复盘教练 + LazyLLM 适配 | ✅ MVP 已完成（离线工作流 + LazyLLM 后端） |
 | v0.4 | 复习规划、岗位匹配与间隔复习 | ✅ 已完成（复习规划 + 岗位匹配 + SM-2 间隔复习） |
 | v0.5 | 本地 embedding / 本地模型、加密存储、导入导出 | 🟡 Markdown/JSON 导入导出已完成；加密与本地模型待做 |
-| v1.0 | 评估集、端到端隐私审计 | ⏳ 规划中 |
+| v1.0 | 评估集、端到端隐私审计 | 🟡 离线检索评估集已完成（Recall@k / MRR）；端到端隐私审计待做 |
 
 ## 非目标
 
