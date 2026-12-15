@@ -200,8 +200,12 @@ ima mock --backend lazyllm --allow-cloud --model <model> --source <source> \
 interview-memory-agent/
 ├── README.md
 ├── README_EN.md
+├── CONTRIBUTING.md
 ├── LICENSE
 ├── pyproject.toml
+├── .github/
+│   ├── ISSUE_TEMPLATE/
+│   └── PULL_REQUEST_TEMPLATE.md
 ├── assets/
 │   ├── architecture.svg
 │   └── demo-terminal.svg
@@ -262,6 +266,16 @@ python3 -m unittest discover -s tests -v
 ## Acknowledgements
 
 - [LazyLLM](https://github.com/LazyAGI/LazyLLM): low-code LLM application framework used for the optional external model adapter.
+
+## Contributing and Feedback
+
+Feedback based on real usage is very welcome:
+
+- 🐛 [Bug Report](https://github.com/xiami-sh/interview-memory-agent/issues/new?template=bug_report.md)
+- 💡 [Feature Request](https://github.com/xiami-sh/interview-memory-agent/issues/new?template=feature_request.md)
+- ❓ [Usage Question](https://github.com/xiami-sh/interview-memory-agent/issues/new?template=usage_question.md)
+
+Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening an issue or PR. Do not paste real interview notes, company-confidential information or personal data into issues; use anonymized examples.
 
 ## License
 

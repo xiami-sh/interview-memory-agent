@@ -211,8 +211,12 @@ ima mock --backend lazyllm --allow-cloud --model <model> --source <source> \
 interview-memory-agent/
 ├── README.md
 ├── README_EN.md
+├── CONTRIBUTING.md
 ├── LICENSE
 ├── pyproject.toml
+├── .github/
+│   ├── ISSUE_TEMPLATE/
+│   └── PULL_REQUEST_TEMPLATE.md
 ├── assets/
 │   ├── architecture.svg
 │   └── demo-terminal.svg
@@ -274,6 +278,16 @@ python3 -m unittest discover -s tests -v
 ## 致谢与参考
 
 - [LazyLLM](https://github.com/LazyAGI/LazyLLM)：低代码大模型应用开发框架，用于外部模型与 Workflow 编排适配。
+
+## 贡献与反馈
+
+欢迎试用并提交真实的使用反馈：
+
+- 🐛 [Bug Report](https://github.com/xiami-sh/interview-memory-agent/issues/new?template=bug_report.md)
+- 💡 [Feature Request](https://github.com/xiami-sh/interview-memory-agent/issues/new?template=feature_request.md)
+- ❓ [Usage Question](https://github.com/xiami-sh/interview-memory-agent/issues/new?template=usage_question.md)
+
+提交 Issue 前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)：不要在 Issue 中粘贴真实面经、公司内部信息或个人敏感数据，请使用脱敏示例。
 
 ## License
 
