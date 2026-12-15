@@ -3,7 +3,7 @@
 ![Status](https://img.shields.io/badge/status-v0.1%20MVP-1F4E79?style=flat-square)
 ![Privacy](https://img.shields.io/badge/privacy-local--first-0F766E?style=flat-square)
 ![Framework](https://img.shields.io/badge/framework-LazyLLM%20adapter-4F46E5?style=flat-square)
-![Tests](https://img.shields.io/badge/tests-19%20passed-15803D?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-24%20passed-15803D?style=flat-square)
 
 > 隐私优先的个人面试记忆与 Agent 系统，基于 LazyLLM 构建。
 >
@@ -122,7 +122,22 @@ ima review <memory_id> --save   # 把复盘保存为一条 review 记忆
 ima plan --days 7
 ```
 
-### 4. 导出与删除
+### 4. 岗位匹配与间隔复习
+
+```bash
+# 对照 JD 做岗位匹配分析（离线规则 + 历史记忆）
+ima match --jd-file ./jd.md --role "LLM Agent 算法实习生"
+ima match --jd-text "熟悉 Python、Agent、工具调用与 RAG，有评测经验优先"
+
+# 间隔复习（SM-2）：查看到期记忆、完成后更新下次复习时间
+ima due
+ima done <memory_id> --quality 5   # quality 0-5，>=3 表示记住
+
+# 查看本地外部调用审计日志
+ima audit --tail 20
+```
+
+### 5. 导出与删除
 
 ```bash
 ima export --format markdown --output ./interview-memory-export
@@ -171,14 +186,16 @@ interview-memory-agent/
 │   ├── parsing.py           # Markdown / JSON 导入解析
 │   ├── retrieval.py         # 标签 + 关键词 + 本地哈希向量混合检索
 │   ├── privacy.py           # 脱敏、外部调用门禁、审计日志
+│   ├── srs.py               # SM-2 间隔复习调度
 │   ├── cli.py               # ima 命令行入口
 │   └── agents/
 │       ├── backend.py       # 离线 / LazyLLM 后端
 │       ├── prompts.py       # 各工作流 Prompt 模板
 │       ├── interviewer.py   # 模拟面试官
 │       ├── reviewer.py      # 复盘教练
-│       └── planner.py       # 复习规划
-└── tests/                   # 19 个 unittest 用例
+│       ├── planner.py       # 复习规划
+│       └── matcher.py       # 岗位 JD 匹配
+└── tests/                   # 24 个 unittest 用例
 ```
 
 ## 测试
@@ -187,7 +204,7 @@ interview-memory-agent/
 python3 -m unittest discover -s tests -v
 ```
 
-当前 19 个测试全部通过，覆盖模型校验、SQLite CRUD、脱敏与隐私门禁、混合检索排序、三个离线 Agent 工作流、CLI 端到端流程以及 LazyLLM 调用必须获得显式同意。
+当前 24 个测试全部通过，覆盖模型校验、SQLite CRUD、脱敏与隐私门禁、混合检索排序、四个离线 Agent 工作流、SM-2 间隔复习、CLI 端到端流程以及 LazyLLM 调用必须获得显式同意。
 
 ## Roadmap
 
@@ -196,7 +213,7 @@ python3 -m unittest discover -s tests -v
 | v0.1 | Memory Card schema、SQLite 存储、CLI 录入/查看/删除/导出 | ✅ 已完成 |
 | v0.2 | 标签 + 关键词 + 本地哈希向量混合检索 | ✅ 已完成基础版 |
 | v0.3 | 模拟面试官、复盘教练 + LazyLLM 适配 | ✅ MVP 已完成（离线工作流 + LazyLLM 后端） |
-| v0.4 | 复习规划、岗位匹配与间隔复习 | 🟡 复习规划已完成；岗位匹配待做 |
+| v0.4 | 复习规划、岗位匹配与间隔复习 | ✅ 已完成（复习规划 + 岗位匹配 + SM-2 间隔复习） |
 | v0.5 | 本地 embedding / 本地模型、加密存储、导入导出 | 🟡 Markdown/JSON 导入导出已完成；加密与本地模型待做 |
 | v1.0 | 评估集、端到端隐私审计 | ⏳ 规划中 |
 

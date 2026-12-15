@@ -1,7 +1,7 @@
 import tempfile
 import unittest
 
-from interview_memory_agent.agents import build_weekly_plan, generate_mock_interview, review_interview
+from interview_memory_agent.agents import build_weekly_plan, generate_mock_interview, match_job, review_interview
 from interview_memory_agent.agents.backend import create_backend
 from interview_memory_agent.models import MemoryCard
 from interview_memory_agent.privacy import PrivacyError
@@ -54,6 +54,15 @@ class TestAgents(unittest.TestCase):
         self.assertIn("失败恢复", out)
         self.assertIn("Day 7", out)
         self.assertIn("mem_001", out)
+
+    def test_match_job(self):
+        jd = "岗位要求：熟悉 Python、Agent、工具调用与 RAG 检索，有评测经验优先。"
+        out = match_job(self.store, jd, role="LLM Agent 算法实习生")
+        self.assertIn("岗位匹配", out)
+        self.assertIn("Agent", out)
+        self.assertIn("待补齐", out)
+        self.assertIn("RAG", out)
+        self.assertIn("失败恢复", out)
 
     def test_backend_guard(self):
         self.assertIsNone(create_backend("offline"))

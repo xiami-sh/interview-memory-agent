@@ -70,3 +70,21 @@ def build_plan_prompt(cards: List[MemoryCard], days: int) -> str:
 2. 给出每天的具体练习任务，避免只写“复习 XX”。
 3. 说明计划依据的 memory_id。
 4. 输出 Markdown。"""
+
+
+def build_match_prompt(jd_text: str, cards: List[MemoryCard]) -> str:
+    context = "\n".join(format_card_context(c) for c in cards) or "（无历史记忆）"
+    return f"""你是岗位匹配顾问。请对照下面的岗位 JD 和候选人的个人面试记忆，给出匹配分析。
+
+岗位 JD（已脱敏）：
+{jd_text}
+
+候选人的历史记忆（已脱敏）：
+{context}
+
+要求：
+1. 列出已有优势：哪些 JD 要求能在记忆中找到证据（引用 memory_id）。
+2. 列出待补齐项：JD 要求但记忆中没有证据的能力。
+3. 结合历史薄弱点给出准备优先级。
+4. 给出 2-3 条可执行练习建议。
+5. 不要编造记忆中没有的项目或经历。输出 Markdown。"""

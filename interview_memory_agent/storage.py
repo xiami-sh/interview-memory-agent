@@ -6,9 +6,10 @@ import json
 import os
 import sqlite3
 from pathlib import Path
-from typing import Iterable, List, Optional
+from typing import Dict, Iterable, List, Optional, Tuple
 
-from .models import MemoryCard
+from .models import MemoryCard, utc_now_iso
+from .srs import next_review
 
 
 def default_home() -> Path:
@@ -55,6 +56,18 @@ class MemoryStore:
             )
             conn.execute("CREATE INDEX IF NOT EXISTS idx_memories_type ON memories(type)")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_memories_company ON memories(company)")
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS review_schedule (
+                    memory_id TEXT PRIMARY KEY,
+                    repetitions INTEGER NOT NULL DEFAULT 0,
+                    interval_days INTEGER NOT NULL DEFAULT 1,
+                    ease REAL NOT NULL DEFAULT 2.5,
+                    due_at TEXT NOT NULL,
+                    last_reviewed_at TEXT
+                )
+                """
+            )
 
     @staticmethod
     def _row_to_card(row: sqlite3.Row) -> MemoryCard:
@@ -147,8 +160,69 @@ class MemoryStore:
 
     def delete(self, memory_id: str) -> bool:
         with self._connect() as conn:
+            conn.execute("DELETE FROM review_schedule WHERE memory_id = ?", (memory_id,))
             cur = conn.execute("DELETE FROM memories WHERE id = ?", (memory_id,))
         return cur.rowcount > 0
+
+    @staticmethod
+    def _row_to_schedule(row: sqlite3.Row) -> Dict[str, object]:
+        return {
+            "memory_id": row["memory_id"],
+            "repetitions": row["repetitions"],
+            "interval_days": row["interval_days"],
+            "ease": row["ease"],
+            "due_at": row["due_at"],
+            "last_reviewed_at": row["last_reviewed_at"],
+        }
+
+    def get_schedule(self, memory_id: str) -> Optional[Dict[str, object]]:
+        with self._connect() as conn:
+            row = conn.execute("SELECT * FROM review_schedule WHERE memory_id = ?", (memory_id,)).fetchone()
+        return self._row_to_schedule(row) if row else None
+
+    def ensure_schedule(self, memory_id: str) -> Dict[str, object]:
+        existing = self.get_schedule(memory_id)
+        if existing:
+            return existing
+        now = utc_now_iso()
+        with self._connect() as conn:
+            conn.execute(
+                "INSERT OR IGNORE INTO review_schedule (memory_id, repetitions, interval_days, ease, due_at, last_reviewed_at) "
+                "VALUES (?, 0, 1, 2.5, ?, NULL)",
+                (memory_id, now),
+            )
+        return self.get_schedule(memory_id)  # type: ignore[return-value]
+
+    def due_memories(self, now_iso: Optional[str] = None) -> List[Tuple[MemoryCard, Dict[str, object]]]:
+        now_iso = now_iso or utc_now_iso()
+        cards = [c for c in self.list() if c.type != "review"]
+        for card in cards:
+            self.ensure_schedule(card.id)
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM review_schedule WHERE due_at <= ? ORDER BY due_at ASC", (now_iso,)
+            ).fetchall()
+        result: List[Tuple[MemoryCard, Dict[str, object]]] = []
+        for row in rows:
+            card = self.get(row["memory_id"])
+            if card:
+                result.append((card, self._row_to_schedule(row)))
+        return result
+
+    def mark_reviewed(self, memory_id: str, quality: int) -> Dict[str, object]:
+        if self.get(memory_id) is None:
+            raise KeyError(f"Memory not found: {memory_id}")
+        state = self.ensure_schedule(memory_id)
+        reps, interval, ease, due_at = next_review(
+            int(state["repetitions"]), int(state["interval_days"]), float(state["ease"]), quality
+        )
+        now = utc_now_iso()
+        with self._connect() as conn:
+            conn.execute(
+                "UPDATE review_schedule SET repetitions=?, interval_days=?, ease=?, due_at=?, last_reviewed_at=? WHERE memory_id=?",
+                (reps, interval, ease, due_at, now, memory_id),
+            )
+        return self.get_schedule(memory_id)  # type: ignore[return-value]
 
     def list(self, type: Optional[str] = None, company: Optional[str] = None, limit: Optional[int] = None) -> List[MemoryCard]:
         query = "SELECT * FROM memories"

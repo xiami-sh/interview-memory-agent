@@ -53,6 +53,27 @@ class TestCLI(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("Day 3", out)
 
+        code, out, _ = self.run_cli("match", "--home", self.home, "--jd-text", "熟悉 Agent、工具调用与 RAG。", "--role", "LLM Agent 实习")
+        self.assertEqual(code, 0)
+        self.assertIn("岗位匹配", out)
+        self.assertIn("RAG", out)
+
+        code, out, _ = self.run_cli("due", "--home", self.home)
+        self.assertEqual(code, 0)
+        self.assertIn(memory_id, out)
+
+        code, out, _ = self.run_cli("done", "--home", self.home, memory_id, "--quality", "5")
+        self.assertEqual(code, 0)
+        self.assertIn("Reviewed", out)
+
+        code, out, _ = self.run_cli("due", "--home", self.home)
+        self.assertEqual(code, 0)
+        self.assertIn("No memories due", out)
+
+        code, out, _ = self.run_cli("audit", "--home", self.home)
+        self.assertEqual(code, 0)
+        self.assertIn("No audit entries", out)
+
         export_dir = str(Path(self.tmp.name) / "export")
         code, out, _ = self.run_cli("export", "--home", self.home, "--format", "markdown", "--output", export_dir)
         self.assertEqual(code, 0)

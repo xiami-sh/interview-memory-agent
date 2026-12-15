@@ -8,10 +8,10 @@ import sys
 from pathlib import Path
 from typing import List, Optional
 
-from .agents import BackendError, build_weekly_plan, create_backend, generate_mock_interview, review_interview
+from .agents import BackendError, build_weekly_plan, create_backend, generate_mock_interview, match_job, review_interview
 from .models import MemoryCard, new_memory_id
 from .parsing import parse_import_file
-from .privacy import PrivacyError
+from .privacy import AuditLog, PrivacyError
 from .retrieval import HybridRetriever
 from .storage import MemoryStore
 
@@ -144,6 +144,49 @@ def cmd_plan(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_match(args: argparse.Namespace) -> int:
+    store = MemoryStore(home=args.home)
+    jd_text = args.jd_text or ""
+    if args.jd_file:
+        jd_text = Path(args.jd_file).expanduser().read_text(encoding="utf-8")
+    if not jd_text.strip():
+        print("Error: provide --jd-file or --jd-text", file=sys.stderr)
+        return 1
+    backend = create_backend(args.backend, allow_cloud=args.allow_cloud, model=args.model, source=args.source)
+    print(match_job(store, jd_text, role=args.role, backend=backend))
+    return 0
+
+
+def cmd_due(args: argparse.Namespace) -> int:
+    store = MemoryStore(home=args.home)
+    due = store.due_memories()
+    if not due:
+        print("No memories due for review.")
+        return 0
+    print(f"{'ID':<32} {'TITLE':<36} {'DUE_AT':<26} {'REPS':>4} {'INTERVAL':>8}")
+    for card, sched in due[: args.limit]:
+        print(f"{card.id:<32} {card.title()[:34]:<36} {str(sched['due_at']):<26} {int(sched['repetitions']):>4} {int(sched['interval_days']):>7}d")
+    return 0
+
+
+def cmd_done(args: argparse.Namespace) -> int:
+    store = MemoryStore(home=args.home)
+    sched = store.mark_reviewed(args.id, args.quality)
+    print(f"Reviewed {args.id}: repetitions={sched['repetitions']}, interval={sched['interval_days']}d, next due={sched['due_at']}")
+    return 0
+
+
+def cmd_audit(args: argparse.Namespace) -> int:
+    store = MemoryStore(home=args.home)
+    entries = AuditLog(store.home).tail(args.tail)
+    if not entries:
+        print("No audit entries.")
+        return 0
+    for entry in entries:
+        print(json.dumps(entry, ensure_ascii=False))
+    return 0
+
+
 def cmd_export(args: argparse.Namespace) -> int:
     store = MemoryStore(home=args.home)
     cards = store.list()
@@ -249,6 +292,33 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--model", default=None)
     p.add_argument("--source", default=None)
     p.set_defaults(func=cmd_plan)
+
+    p = sub.add_parser("match", help="对照 JD 做岗位匹配分析")
+    _add_home(p)
+    p.add_argument("--jd-file", default=None)
+    p.add_argument("--jd-text", default=None)
+    p.add_argument("--role", default="")
+    p.add_argument("--backend", choices=["offline", "lazyllm"], default=None)
+    p.add_argument("--allow-cloud", action="store_true")
+    p.add_argument("--model", default=None)
+    p.add_argument("--source", default=None)
+    p.set_defaults(func=cmd_match)
+
+    p = sub.add_parser("due", help="列出到期需要复习的记忆")
+    _add_home(p)
+    p.add_argument("--limit", type=int, default=50)
+    p.set_defaults(func=cmd_due)
+
+    p = sub.add_parser("done", help="完成一次间隔复习并更新下次到期时间")
+    _add_home(p)
+    p.add_argument("id")
+    p.add_argument("--quality", type=int, default=4, help="回忆质量 0-5，>=3 表示记住")
+    p.set_defaults(func=cmd_done)
+
+    p = sub.add_parser("audit", help="查看本地外部调用审计日志")
+    _add_home(p)
+    p.add_argument("--tail", type=int, default=20)
+    p.set_defaults(func=cmd_audit)
 
     p = sub.add_parser("export", help="导出全部记忆")
     _add_home(p)
