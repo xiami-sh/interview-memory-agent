@@ -72,30 +72,11 @@ topics: Agent, 工具调用, 故障恢复, 项目追问
 
 ## 系统架构
 
-```text
-┌─────────────────────────────────────────────────────────────┐
-│                        用户入口                              │
-│         CLI (ima)  /  Markdown / JSON 导入                   │
-└──────────────────────────────┬──────────────────────────────┘
-                               │ 结构化 / 脱敏
-                               ▼
-┌─────────────────────────────────────────────────────────────┐
-│                    Memory Store（本地 SQLite）               │
-│        memories 表  +  本地哈希向量检索（无需外部模型）        │
-└──────────────────────────────┬──────────────────────────────┘
-                               │ 混合检索：标签 + 关键词 + 语义
-                               ▼
-┌─────────────────────────────────────────────────────────────┐
-│                 Agent Workflows                              │
-│   ├─ 模拟面试官：基于岗位/轮次/重点 + 历史薄弱点出题与追问     │
-│   ├─ 复盘教练：结合本次记录与相似历史，给出结构化改进建议       │
-│   ├─ 复习规划：按薄弱点与主题频率生成每日复习计划               │
-│   └─ LazyLLM Backend（可选）：外部模型生成，需显式 --allow-cloud │
-└──────────────────────────────┬──────────────────────────────┘
-                               │ 生成新问题 / 复盘 / 计划
-                               ▼
-                 写回 Memory Store，形成个人记忆闭环
-```
+<p align="center">
+  <a href="assets/architecture.svg">
+    <img src="assets/architecture.svg" alt="Interview Memory Agent 系统架构" width="100%" />
+  </a>
+</p>
 
 ## 快速开始
 
@@ -179,6 +160,8 @@ ima mock --backend lazyllm --allow-cloud --model <model> --source <source> \
 interview-memory-agent/
 ├── README.md
 ├── pyproject.toml
+├── assets/
+│   └── architecture.svg
 ├── examples/
 │   └── sample_interview.md
 ├── interview_memory_agent/
