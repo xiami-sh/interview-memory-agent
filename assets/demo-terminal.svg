@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="1211" viewBox="0 0 1320 1211">
+<defs><linearGradient id="term" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0F172A"/><stop offset="1" stop-color="#111827"/></linearGradient></defs>
+<rect width="1320" height="1211" rx="16" fill="url(#term)"/>
+<rect x="0" y="0" width="1320" height="40" rx="16" fill="#1E293B"/>
+<rect x="0" y="24" width="1320" height="16" fill="#1E293B"/>
+<circle cx="24" cy="20" r="6" fill="#FF5F56"/><circle cx="46" cy="20" r="6" fill="#FFBD2E"/><circle cx="68" cy="20" r="6" fill="#27C93F"/>
+<text x="660.0" y="25" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="13" fill="#94A3B8">ima demo — interview-memory-agent</text>
+<text x="26" y="58" font-family="Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="15" fill="#34D399" xml:space="preserve">$ ima demo   # 使用临时数据目录，不污染真实记忆</text>
+<text x="26" y="81" font-family="Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="15" fill="#E2E8F0" xml:space="preserve"></text>
+<text x="26" y="104" font-family="Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="15" fill="#93C5FD" xml:space="preserve">[1/6] 导入一次面试记录</text>
+<text x="26" y="127" font-family="Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="15" fill="#A7F3D0" xml:space="preserve">Created mem_20261215T081327Z_c70124: 示例公司 · LLM Agent 算法实习生 · 一面</text>
+<text x="26" y="150" font-family="Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="15" fill="#E2E8F0" xml:space="preserve">  topics: Agent, 工具调用, 故障恢复, 项目追问 | questions: 3 | weak_points: [&#x27;回答结构&#x27;, &#x27;失败恢复&#x27;, &#x27;指标口径&#x27;]</text>
+<text x="26" y="173" font-family="Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="15" fill="#E2E8F0" xml:space="preserve"></text>
+<text x="26" y="196" font-family="Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="15" fill="#93C5FD" xml:space="preserve">[2/6] 混合检索：标签 + 关键词 + 本地哈希向量</text>
+<text x="26" y="219" font-family="Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="15" fill="#E2E8F0" xml:space="preserve">  1. [0.612] mem_20261215T081327Z_c70124 — 示例公司 · LLM Agent 算法实习生 · 一面</text>
+<text x="26" y="242" font-family="Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="15" fill="#E2E8F0" xml:space="preserve">     topic: 工具调用, 故障恢复 | semantic: 0.206</text>
+<text x="26" y="265" font-family="Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="15" fill="#E2E8F0" xml:space="preserve"></text>
+<text x="26" y="288" font-family="Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="15" fill="#93C5FD" xml:space="preserve">[3/6] 模拟面试（离线模式，无需 API Key）</text>
+<text x="26" y="311" font-family="Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="15" fill="#FDE68A" xml:space="preserve"># 模拟面试：LLM Agent 算法实习生 · 二面</text>
+<text x="26" y="334" font-family="Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="15" fill="#E2E8F0" xml:space="preserve"></text>
+<text x="26" y="357" font-family="Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="15" fill="#E2E8F0" xml:space="preserve">**本轮重点**：工具调用、失败恢复</text>
+<text x="26" y="380" font-family="Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="15" fill="#E2E8F0" xml:space="preserve">**参考历史记忆**：mem_20261215T081327Z_c70124</text>
+<text x="26" y="403" font-family="Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="15" fill="#E2E8F0" xml:space="preserve"></text>
+<text x="26" y="426" font-family="Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="15" fill="#FDE68A" xml:space="preserve">## 热身问题</text>
+<text x="26" y="449" font-family="Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="15" fill="#E2E8F0" xml:space="preserve">1. 重新回答你之前被问过的问题：介绍一下你做的 Agent 项目，为什么这么设计？</text>
+<text x="26" y="472" font-family="Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="15" fill="#E2E8F0" xml:space="preserve">2. 请用 1 分钟介绍你在「工具调用」上最有代表性的一个项目，结论先行。</text>
+<text x="26" y="495" font-family="Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="15" fill="#E2E8F0" xml:space="preserve"></text>
+<text x="26" y="518" font-family="Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="15" fill="#93C5FD" xml:space="preserve">[4/6] 复盘教练</text>
+<text x="26" y="541" font-family="Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="15" fill="#FDE68A" xml:space="preserve"># 复盘：示例公司 · LLM Agent 算法实习生 · 一面（mem_20261215T081327Z_c70124）</text>
+<text x="26" y="564" font-family="Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="15" fill="#E2E8F0" xml:space="preserve"></text>
+<text x="26" y="587" font-family="Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="15" fill="#FDE68A" xml:space="preserve">## 记录摘要</text>
+<text x="26" y="610" font-family="Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="15" fill="#E2E8F0" xml:space="preserve">- 主题：Agent、工具调用、故障恢复、项目追问</text>
+<text x="26" y="633" font-family="Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="15" fill="#E2E8F0" xml:space="preserve">- 问题数：3</text>
+<text x="26" y="656" font-family="Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="15" fill="#E2E8F0" xml:space="preserve">- 反馈数：2</text>
+<text x="26" y="679" font-family="Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="15" fill="#E2E8F0" xml:space="preserve">- 已记录薄弱点：回答结构、失败恢复、指标口径</text>
+<text x="26" y="702" font-family="Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="15" fill="#A7F3D0" xml:space="preserve">Saved review as mem_20261215T081327Z_47d0b5</text>
+<text x="26" y="725" font-family="Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="15" fill="#E2E8F0" xml:space="preserve"></text>
+<text x="26" y="748" font-family="Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="15" fill="#93C5FD" xml:space="preserve">[5/6] 岗位匹配</text>
+<text x="26" y="771" font-family="Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="15" fill="#FDE68A" xml:space="preserve"># 岗位匹配：LLM Agent 算法实习生</text>
+<text x="26" y="794" font-family="Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="15" fill="#E2E8F0" xml:space="preserve"></text>
+<text x="26" y="817" font-family="Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="15" fill="#FDE68A" xml:space="preserve">## 匹配概览</text>
+<text x="26" y="840" font-family="Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="15" fill="#E2E8F0" xml:space="preserve">- JD 关键词（识别到 11 个）：Python、PyTorch、Agent、RAG、LLM、工具调用、上下文、评测、失败恢复、Prompt、Cache</text>
+<text x="26" y="863" font-family="Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="15" fill="#E2E8F0" xml:space="preserve">- 已覆盖（5/11）：Agent、LLM、工具调用、失败恢复、指标口径</text>
+<text x="26" y="886" font-family="Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="15" fill="#E2E8F0" xml:space="preserve">- 待补齐：Python、PyTorch、RAG、上下文、评测、Prompt、Cache</text>
+<text x="26" y="909" font-family="Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="15" fill="#E2E8F0" xml:space="preserve"></text>
+<text x="26" y="932" font-family="Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="15" fill="#FDE68A" xml:space="preserve">## 已有优势（来自记忆）</text>
+<text x="26" y="955" font-family="Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="15" fill="#E2E8F0" xml:space="preserve"></text>
+<text x="26" y="978" font-family="Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="15" fill="#93C5FD" xml:space="preserve">[6/6] 复习计划 + SM-2 间隔复习</text>
+<text x="26" y="1001" font-family="Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="15" fill="#A7F3D0" xml:space="preserve">Reviewed mem_20261215T081327Z_c70124: repetitions=1, interval=1d, next due=2026-12-16T08:13:27+00:00</text>
+<text x="26" y="1024" font-family="Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="15" fill="#FDE68A" xml:space="preserve"># 未来 3 天复习计划</text>
+<text x="26" y="1047" font-family="Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="15" fill="#E2E8F0" xml:space="preserve"></text>
+<text x="26" y="1070" font-family="Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="15" fill="#E2E8F0" xml:space="preserve">**依据**：共 2 条记忆（mem_20261215T081327Z_c70124, mem_20261215T081327Z_47d0b5）</text>
+<text x="26" y="1093" font-family="Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="15" fill="#E2E8F0" xml:space="preserve"></text>
+<text x="26" y="1116" font-family="Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="15" fill="#FDE68A" xml:space="preserve">## 本周重点</text>
+<text x="26" y="1139" font-family="Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="15" fill="#E2E8F0" xml:space="preserve"></text>
+<text x="26" y="1162" font-family="Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="15" fill="#A7F3D0" xml:space="preserve">Demo complete. 真实使用：ima add / mock / review / plan / match / eval</text>
+</svg>

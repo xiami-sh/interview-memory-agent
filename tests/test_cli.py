@@ -94,6 +94,14 @@ class TestCLI(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("not found", err)
 
+    def test_demo(self):
+        code, out, err = self.run_cli("demo")
+        self.assertEqual(code, 0, err)
+        self.assertIn("模拟面试", out)
+        self.assertIn("复盘", out)
+        self.assertIn("岗位匹配", out)
+        self.assertIn("Demo complete", out)
+
     def test_lazyllm_requires_consent(self):
         code, out, err = self.run_cli("mock", "--home", self.home, "--backend", "lazyllm")
         self.assertEqual(code, 1)

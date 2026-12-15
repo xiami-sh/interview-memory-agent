@@ -90,11 +90,11 @@ class HybridRetriever:
                 semantic = max(0.0, cosine(q_vec, self.embedder.embed(text_tokens)))
             score = round(0.35 * tag_score + 0.35 * keyword_score + 0.30 * semantic, 4)
             reasons: List[str] = []
-            matched_topics = sorted(q_tokens & topic_tokens)
-            if matched_topics:
-                reasons.append("topic: " + ", ".join(matched_topics[:4]))
-            matched_words = sorted(q_tokens & text_tokens)
-            if matched_words:
+            matched_topic_names = [t for t in card.topics if tokenize(t) & q_tokens]
+            if matched_topic_names:
+                reasons.append("topic: " + ", ".join(matched_topic_names[:4]))
+            matched_words = sorted(q_tokens & text_tokens, key=lambda x: (-len(x), x))
+            if matched_words and not matched_topic_names:
                 reasons.append("keyword: " + ", ".join(matched_words[:4]))
             reasons.append(f"semantic: {semantic:.3f}")
             results.append(SearchResult(card=card, score=score, reasons=reasons))

@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import List, Optional
 
 from .agents import BackendError, build_weekly_plan, create_backend, generate_mock_interview, match_job, review_interview
+from .demo import run_demo
 from .evaluation import DEFAULT_CASES_PATH, evaluate_retrieval, format_report
 from .models import MemoryCard, new_memory_id
 from .parsing import parse_import_file
@@ -142,6 +143,11 @@ def cmd_plan(args: argparse.Namespace) -> int:
     store = MemoryStore(home=args.home)
     backend = create_backend(args.backend, allow_cloud=args.allow_cloud, model=args.model, source=args.source)
     print(build_weekly_plan(store, days=args.days, backend=backend))
+    return 0
+
+
+def cmd_demo(args: argparse.Namespace) -> int:
+    print(run_demo())
     return 0
 
 
@@ -313,6 +319,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--model", default=None)
     p.add_argument("--source", default=None)
     p.set_defaults(func=cmd_plan)
+
+    p = sub.add_parser("demo", help="一键演示完整流程（使用临时数据目录）")
+    p.set_defaults(func=cmd_demo)
 
     p = sub.add_parser("match", help="对照 JD 做岗位匹配分析")
     _add_home(p)

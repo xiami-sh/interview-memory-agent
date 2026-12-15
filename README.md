@@ -3,7 +3,9 @@
 ![Status](https://img.shields.io/badge/status-v0.1%20MVP-1F4E79?style=flat-square)
 ![Privacy](https://img.shields.io/badge/privacy-local--first-0F766E?style=flat-square)
 ![Framework](https://img.shields.io/badge/framework-LazyLLM%20adapter-4F46E5?style=flat-square)
-![Tests](https://img.shields.io/badge/tests-27%20passed-15803D?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-28%20passed-15803D?style=flat-square)
+
+[简体中文](README.md) | [English](README_EN.md)
 
 > 隐私优先的个人面试记忆与 Agent 系统，基于 LazyLLM 构建。
 >
@@ -92,7 +94,20 @@ ima --help
 
 # 方式 B：不安装，直接用模块运行
 PYTHONPATH=. python3 -m interview_memory_agent.cli --help
+
+# 一键演示完整流程（使用临时数据目录，不污染真实数据）
+ima demo
 ```
+
+### 一键 Demo
+
+<p align="center">
+  <a href="assets/demo-terminal.svg">
+    <img src="assets/demo-terminal.svg" alt="ima demo 终端输出" width="100%" />
+  </a>
+</p>
+
+更多说明见 [docs/demo.md](docs/demo.md)。
 
 ### 1. 记录一次面试
 
@@ -195,9 +210,14 @@ ima mock --backend lazyllm --allow-cloud --model <model> --source <source> \
 ```text
 interview-memory-agent/
 ├── README.md
+├── README_EN.md
+├── LICENSE
 ├── pyproject.toml
 ├── assets/
-│   └── architecture.svg
+│   ├── architecture.svg
+│   └── demo-terminal.svg
+├── docs/
+│   └── demo.md
 ├── examples/
 │   └── sample_interview.md
 ├── evaluation/
@@ -213,6 +233,7 @@ interview-memory-agent/
 │   ├── privacy.py           # 脱敏、外部调用门禁、审计日志
 │   ├── srs.py               # SM-2 间隔复习调度
 │   ├── evaluation.py        # Recall@k / MRR 离线评估
+│   ├── demo.py              # 一键演示（临时数据目录）
 │   ├── cli.py               # ima 命令行入口
 │   └── agents/
 │       ├── backend.py       # 离线 / LazyLLM 后端
@@ -221,7 +242,7 @@ interview-memory-agent/
 │       ├── reviewer.py      # 复盘教练
 │       ├── planner.py       # 复习规划
 │       └── matcher.py       # 岗位 JD 匹配
-└── tests/                   # 27 个 unittest 用例
+└── tests/                   # 28 个 unittest 用例
 ```
 
 ## 测试
@@ -230,7 +251,7 @@ interview-memory-agent/
 python3 -m unittest discover -s tests -v
 ```
 
-当前 27 个测试全部通过，覆盖模型校验、SQLite CRUD、脱敏与隐私门禁、混合检索排序、离线检索评估（Recall@k / MRR）、四个离线 Agent 工作流、SM-2 间隔复习、CLI 端到端流程以及 LazyLLM 调用必须获得显式同意。
+当前 28 个测试全部通过，覆盖模型校验、SQLite CRUD、脱敏与隐私门禁、混合检索排序、离线检索评估（Recall@k / MRR）、四个离线 Agent 工作流、SM-2 间隔复习、`ima demo`、CLI 端到端流程以及 LazyLLM 调用必须获得显式同意。
 
 ## Roadmap
 
@@ -256,4 +277,4 @@ python3 -m unittest discover -s tests -v
 
 ## License
 
-待补充。
+[MIT](LICENSE) © 2026 Sun Hao (xiami-sh)
