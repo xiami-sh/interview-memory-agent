@@ -1,8 +1,9 @@
 # Interview Memory Agent
 
-![Status](https://img.shields.io/badge/status-design%20preview-1F4E79?style=flat-square)
+![Status](https://img.shields.io/badge/status-v0.1%20MVP-1F4E79?style=flat-square)
 ![Privacy](https://img.shields.io/badge/privacy-local--first-0F766E?style=flat-square)
-![Framework](https://img.shields.io/badge/framework-LazyLLM-4F46E5?style=flat-square)
+![Framework](https://img.shields.io/badge/framework-LazyLLM%20adapter-4F46E5?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-19%20passed-15803D?style=flat-square)
 
 > 隐私优先的个人面试记忆与 Agent 系统，基于 LazyLLM 构建。
 >
@@ -12,13 +13,13 @@
 
 面试准备最缺的不是题库，而是**属于你自己的上下文**：你做过什么项目、被问过什么问题、哪一类追问总是答不好、哪些知识点反复遗忘。
 
-Interview Memory Agent 试图把每一次面试、复盘和练习沉淀为结构化、可检索、可复用的个人记忆，再让 Agent 基于这些记忆完成模拟面试、复盘分析和复习规划。所有数据默认保存在本地，模型调用与云端同步都必须由用户显式开启。
+Interview Memory Agent 把每一次面试、复盘和练习沉淀为结构化、可检索、可复用的个人记忆，再基于这些记忆生成模拟面试题、复盘建议和复习计划。所有数据默认保存在本地 SQLite 中；只有用户显式同意后，才会调用 LazyLLM 接入的外部模型。
 
-> **当前状态：设计阶段（README-first）。** 本仓库先沉淀记忆模型、Agent workflow、隐私边界与路线图；代码实现将按 Roadmap 逐步补充。
+当前版本是 **v0.1 MVP**：已经包含本地 CLI、SQLite 存储、混合检索、离线 Agent 工作流、隐私脱敏与审计日志，以及可选的 LazyLLM 外部模型适配。
 
 ## 为什么需要它
 
-- **信息碎片化**：面经、复盘、题目和心得散落在备忘录、聊天记录、文档里，很难在下次面试前快速找到。
+- **信息碎片化**：面经、复盘、题目和心得散落在备忘录、聊天记录和文档里，下次面试前很难快速找到。
 - **通用模型没有个人上下文**：通用大模型能讲八股文，但不知道你的项目细节、历史回答和薄弱环节。
 - **隐私顾虑**：面试记录往往包含公司名、岗位、薪资、项目细节甚至个人信息，不适合默认上传云端。
 - **准备是长期过程**：同一个知识点可能在多轮面试中反复出现，需要持续记录、检索和间隔复习。
@@ -29,160 +30,192 @@ Interview Memory Agent 试图把每一次面试、复盘和练习沉淀为结构
 2. **Memory as structured asset**：记忆不是原始聊天记录，而是带 schema 的 Memory Card，便于检索、统计和更新。
 3. **Retrieval before generation**：Agent 回答前先检索个人记忆，避免凭空生成与个人经历无关的内容。
 4. **Human-in-the-loop**：用户可以查看、编辑、删除、标注和导出每一条记忆。
-5. **Model-agnostic via LazyLLM**：基于 LazyLLM 编排 Agent、工具与检索流程，支持在本地模型和云端模型之间切换。
+5. **Model-agnostic via LazyLLM**：离线模式无需任何模型即可运行；需要更强生成质量时，通过 LazyLLM `OnlineChatModule` 适配外部模型。
 
 ## 核心概念：Memory Card
 
 | 字段 | 说明 |
 | --- | --- |
-| `id` | 记忆唯一标识 |
+| `id` | 记忆唯一标识（自动生成 `mem_...`） |
 | `type` | `interview_record` / `question_card` / `review` / `job_note` / `skill_profile` |
-| `company` / `role` | 公司、岗位（可脱敏或匿名化） |
+| `company` / `role` | 公司、岗位 |
 | `round` | 面试轮次：一面 / 二面 / 三面 / HR 面 |
-| `topics` | 技术主题标签，如 RAG、Agent、RL、系统设计、项目追问 |
+| `topics` | 技术主题标签，如 Agent、RAG、工具调用、故障恢复 |
 | `questions` | 被问到的问题与追问链 |
-| `answers` | 当时的回答要点（可选，自动转写或手动填写） |
+| `answers` | 当时的回答要点（可选） |
 | `feedback` | 自我复盘或面试官反馈 |
 | `weak_points` | 需要改进的关键点 |
-| `source` | 手动录入 / 文本导入 / 语音转写 / 模拟面试生成 |
-| `created_at` | 记录时间 |
+| `source` | `manual` / `markdown_import` / `json_import` / `mock_agent` / `review_agent` 等 |
+| `created_at` / `updated_at` | 创建与更新时间（UTC ISO） |
+| `raw_text` | 原始文本（可选） |
 
-示意卡片：
+示例笔记（`examples/sample_interview.md`）：
 
-```yaml
-id: mem_2026_example_001
-type: interview_record
-company: 示例公司
-role: LLM Agent 算法实习生
-round: 一面
-topics: [Agent, RAG, 工具调用, 项目追问]
-questions:
-  - "介绍一下你做的 Agent 项目，为什么这么设计？"
-  - "如果工具调用失败，你的系统怎么恢复？"
-feedback:
-  - "项目背景讲得太长，结论不够前置。"
-  - "工具失败恢复只讲了重试，没有讲状态持久化。"
-weak_points: [回答结构, 失败恢复, 指标口径]
-source: manual
-created_at: "2026-12-15"
+```markdown
+# 示例公司 - LLM Agent 算法实习生 - 一面
+
+topics: Agent, 工具调用, 故障恢复, 项目追问
+
+## 问题
+1. 介绍一下你做的 Agent 项目，为什么这么设计？
+2. 工具调用失败时，你的系统怎么恢复？
+
+## 反馈
+- 项目背景讲得太长，结论不够前置。
+
+## 薄弱点
+- 回答结构
+- 失败恢复
 ```
 
-## 系统架构（规划）
+导入后会生成结构化 Memory Card，并自动参与检索与后续 Agent 工作流。
+
+## 系统架构
 
 ```text
 ┌─────────────────────────────────────────────────────────────┐
 │                        用户入口                              │
-│         CLI  /  本地 Web UI  /  文本或 Markdown 导入          │
+│         CLI (ima)  /  Markdown / JSON 导入                   │
 └──────────────────────────────┬──────────────────────────────┘
                                │ 结构化 / 脱敏
                                ▼
 ┌─────────────────────────────────────────────────────────────┐
-│                    Memory Store（本地）                      │
-│   SQLite 元数据  +  本地向量索引  +  原始附件（可选加密）      │
+│                    Memory Store（本地 SQLite）               │
+│        memories 表  +  本地哈希向量检索（无需外部模型）        │
 └──────────────────────────────┬──────────────────────────────┘
                                │ 混合检索：标签 + 关键词 + 语义
                                ▼
 ┌─────────────────────────────────────────────────────────────┐
-│                 LazyLLM Agent Workflow                       │
-│   ├─ 模拟面试官：基于 JD + 历史薄弱点出题与追问               │
-│   ├─ 复盘教练：对比历史回答，给出结构化改进建议               │
-│   ├─ 复习规划：按主题与遗忘曲线生成复习清单                   │
-│   └─ 岗位匹配：把简历/项目经历与 JD 要求对齐                  │
+│                 Agent Workflows                              │
+│   ├─ 模拟面试官：基于岗位/轮次/重点 + 历史薄弱点出题与追问     │
+│   ├─ 复盘教练：结合本次记录与相似历史，给出结构化改进建议       │
+│   ├─ 复习规划：按薄弱点与主题频率生成每日复习计划               │
+│   └─ LazyLLM Backend（可选）：外部模型生成，需显式 --allow-cloud │
 └──────────────────────────────┬──────────────────────────────┘
-                               │ 生成新问题 / 复盘 / 反馈
+                               │ 生成新问题 / 复盘 / 计划
                                ▼
                  写回 Memory Store，形成个人记忆闭环
 ```
 
-## 功能模块
+## 快速开始
 
-### 1. 记忆采集与结构化
-
-- 支持手动录入、Markdown/文本导入，以及后续的语音转写接入。
-- 自动抽取公司、岗位、轮次、技术主题、问题链和薄弱点，生成 Memory Card 草稿。
-- 用户确认后才写入正式记忆，避免错误信息污染长期记忆。
-
-### 2. 本地记忆检索
-
-- **标签过滤**：公司、岗位、轮次、技术主题、时间范围。
-- **关键词检索**：问题原文、回答要点、反馈内容。
-- **语义检索**：基于本地 embedding 的相似问题与相似项目经历召回。
-- 支持按来源、时间与重要性排序，结果附带原文引用，便于追溯。
-
-### 3. LazyLLM Agent Workflows
-
-| Workflow | 输入 | 输出 |
-| --- | --- | --- |
-| 模拟面试官 | 岗位 JD、历史面试记忆、薄弱点 | 分层问题、追问链、参考回答要点 |
-| 复盘教练 | 一次面试记录、历史同类问题 | 结构化复盘：做得好的 / 需要改进的 / 下一步练习 |
-| 复习规划 | 薄弱点标签、历史出现频率 | 按主题和优先级排列的复习计划 |
-| 岗位匹配 | 简历/项目记忆、目标 JD | 匹配项、缺口项与面试准备建议 |
-
-所有 Workflow 都先检索个人记忆，再调用模型生成；模型输出中引用的个人事实必须能回到具体 Memory Card。
-
-### 4. 隐私与安全
-
-- **本地优先**：SQLite、向量索引和附件默认保存在用户本机。
-- **最小化收集**：只保存面试准备真正需要的字段；公司名、薪资等敏感字段支持匿名化。
-- **调用边界**：使用云端模型前明确提示将发送哪些内容，支持仅发送脱敏摘要。
-- **用户控制**：支持按记忆条目删除、按主题清空、全量导出与迁移。
-- **可审计**：记录每次模型调用的输入摘要、模型配置与时间，便于用户回看。
-
-## 使用方式（接口草案）
-
-> 以下命令为 CLI 设计草案，尚未实现，会随代码落地调整。
+要求：Python 3.9+；核心功能只依赖标准库。
 
 ```bash
-# 添加一次面试记录（生成 Memory Card 草稿，确认后写入）
-ima add --file ./notes/interview-2026-12.md
+git clone https://github.com/xiami-sh/interview-memory-agent.git
+cd interview-memory-agent
 
-# 基于历史记忆模拟面试
-ima mock --role "LLM Agent 算法实习生" --round 2 --focus "工具调用,失败恢复"
+# 方式 A：安装后使用 ima 命令（推荐）
+python3 -m pip install -e .
+ima --help
 
-# 对某次面试做复盘
-ima review --memory mem_2026_example_001
-
-# 生成本周复习计划
-ima plan --week
-
-# 导出全部个人记忆
-ima export --format markdown --output ./my-interview-memory/
+# 方式 B：不安装，直接用模块运行
+PYTHONPATH=. python3 -m interview_memory_agent.cli --help
 ```
 
-## 项目结构（规划）
+### 1. 记录一次面试
+
+```bash
+ima add --file examples/sample_interview.md
+# 或手动指定字段
+ima add --company "示例公司" --role "LLM Agent 算法实习生" --round "一面" \
+  --topic "Agent,工具调用" --question "介绍一下你的 Agent 项目" \
+  --feedback "结论不够前置" --weak-point "失败恢复,指标口径"
+```
+
+### 2. 查看与检索
+
+```bash
+ima list
+ima show <memory_id>
+ima search "工具调用失败恢复" --k 5
+```
+
+### 3. 生成模拟面试与复盘
+
+```bash
+# 离线模式：无需任何 API Key
+ima mock --role "LLM Agent 算法实习生" --round "二面" --focus "工具调用,失败恢复"
+ima review <memory_id>
+ima review <memory_id> --save   # 把复盘保存为一条 review 记忆
+ima plan --days 7
+```
+
+### 4. 导出与删除
+
+```bash
+ima export --format markdown --output ./interview-memory-export
+ima export --format json --output ./interview-memory-export-json
+ima delete <memory_id> --yes
+```
+
+默认数据目录为 `~/.interview-memory-agent/`，可通过 `--home <dir>` 或环境变量 `IMA_HOME` 修改。
+
+## 离线模式与 LazyLLM
+
+- **默认离线模式（`--backend offline`）**：使用确定性的本地模板与检索结果生成模拟题、复盘和计划，不发起任何网络请求。
+- **LazyLLM 模式（`--backend lazyllm`）**：通过 LazyLLM 的 `OnlineChatModule` 调用外部模型；必须先显式传入 `--allow-cloud` 或设置 `IMA_ALLOW_CLOUD=1`，否则会被隐私保护拦截。
+- 发送给外部模型前，会对 Memory Card 中的邮箱、手机号、身份证号和 URL 做脱敏，并将公司名匿名化为 `[COMPANY]`；每次外部调用都会写入本地 `audit.log`。
+- 安装 LazyLLM 可选依赖：
+
+```bash
+python3 -m pip install -e ".[lazyllm]"
+# 配置好 LazyLLM 所需的模型配置后：
+ima mock --backend lazyllm --allow-cloud --model <model> --source <source> \
+  --role "LLM Agent 算法实习生" --focus "失败恢复"
+```
+
+## 隐私与安全
+
+- **本地优先**：SQLite、检索索引与审计日志默认保存在本机 `IMA_HOME`。
+- **外部调用门禁**：没有 `--allow-cloud` / `IMA_ALLOW_CLOUD=1` 时，无法创建 LazyLLM 后端。
+- **脱敏**：`privacy.redact_text` 处理邮箱、手机号、身份证号和 URL；`redact_card` 用于外部模型上下文。
+- **可删除与导出**：支持单条删除与 Markdown / JSON 全量导出。
+- **可审计**：外部模型调用记录写入 `audit.log`，包含用途、backend 名称、记忆 ID 和脱敏统计。
+
+## 项目结构
 
 ```text
 interview-memory-agent/
 ├── README.md
-├── src/
-│   ├── memory/          # Memory Card schema、存储、脱敏
-│   ├── retrieval/       # 标签 / 关键词 / 本地向量混合检索
-│   ├── agents/          # 模拟面试、复盘、复习规划 Workflow
-│   ├── privacy/         # 脱敏、调用确认、导出与删除
-│   └── cli/             # 命令行入口
-├── configs/             # 本地模型 / 云端模型配置示例
-├── data/                # 本地数据目录（不提交）
-├── tests/
-└── docs/                # 设计文档与评估方案
+├── pyproject.toml
+├── examples/
+│   └── sample_interview.md
+├── interview_memory_agent/
+│   ├── __init__.py
+│   ├── models.py            # MemoryCard schema 与校验
+│   ├── storage.py           # SQLite 本地存储
+│   ├── parsing.py           # Markdown / JSON 导入解析
+│   ├── retrieval.py         # 标签 + 关键词 + 本地哈希向量混合检索
+│   ├── privacy.py           # 脱敏、外部调用门禁、审计日志
+│   ├── cli.py               # ima 命令行入口
+│   └── agents/
+│       ├── backend.py       # 离线 / LazyLLM 后端
+│       ├── prompts.py       # 各工作流 Prompt 模板
+│       ├── interviewer.py   # 模拟面试官
+│       ├── reviewer.py      # 复盘教练
+│       └── planner.py       # 复习规划
+└── tests/                   # 19 个 unittest 用例
 ```
+
+## 测试
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+当前 19 个测试全部通过，覆盖模型校验、SQLite CRUD、脱敏与隐私门禁、混合检索排序、三个离线 Agent 工作流、CLI 端到端流程以及 LazyLLM 调用必须获得显式同意。
 
 ## Roadmap
 
 | 阶段 | 目标 | 状态 |
 | --- | --- | --- |
-| v0.1 | Memory Card schema、SQLite 存储、CLI 录入与查看 | 规划中 |
-| v0.2 | 标签/关键词/本地向量混合检索 | 规划中 |
-| v0.3 | LazyLLM 模拟面试官与复盘教练 | 规划中 |
-| v0.4 | 复习规划、岗位匹配与间隔复习 | 规划中 |
-| v0.5 | 本地模型适配、加密存储、导入导出 | 规划中 |
-| v1.0 | 评估集与端到端隐私审计 | 规划中 |
-
-## 评估指标（规划）
-
-- **记忆检索**：Recall@k、MRR、按主题过滤后的命中率。
-- **模拟面试**：问题与 JD/历史薄弱点的相关性、追问深度、重复率。
-- **复盘质量**：建议是否具体、是否引用真实记忆、是否可执行。
-- **隐私**：默认配置下外部网络请求数、敏感字段泄露率、删除后残留检查。
+| v0.1 | Memory Card schema、SQLite 存储、CLI 录入/查看/删除/导出 | ✅ 已完成 |
+| v0.2 | 标签 + 关键词 + 本地哈希向量混合检索 | ✅ 已完成基础版 |
+| v0.3 | 模拟面试官、复盘教练 + LazyLLM 适配 | ✅ MVP 已完成（离线工作流 + LazyLLM 后端） |
+| v0.4 | 复习规划、岗位匹配与间隔复习 | 🟡 复习规划已完成；岗位匹配待做 |
+| v0.5 | 本地 embedding / 本地模型、加密存储、导入导出 | 🟡 Markdown/JSON 导入导出已完成；加密与本地模型待做 |
+| v1.0 | 评估集、端到端隐私审计 | ⏳ 规划中 |
 
 ## 非目标
 
@@ -193,7 +226,7 @@ interview-memory-agent/
 
 ## 致谢与参考
 
-- [LazyLLM](https://github.com/LazyAGI/LazyLLM)：低代码大模型应用开发框架，用于编排 Agent、工具与检索流程。
+- [LazyLLM](https://github.com/LazyAGI/LazyLLM)：低代码大模型应用开发框架，用于外部模型与 Workflow 编排适配。
 
 ## License
 

@@ -1,0 +1,279 @@
+"""Command line interface for Interview Memory Agent."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+from typing import List, Optional
+
+from .agents import BackendError, build_weekly_plan, create_backend, generate_mock_interview, review_interview
+from .models import MemoryCard, new_memory_id
+from .parsing import parse_import_file
+from .privacy import PrivacyError
+from .retrieval import HybridRetriever
+from .storage import MemoryStore
+
+
+def _split_values(values: Optional[List[str]]) -> List[str]:
+    out: List[str] = []
+    for value in values or []:
+        for part in str(value).replace("，", ",").split(","):
+            part = part.strip()
+            if part:
+                out.append(part)
+    return out
+
+
+def _add_home(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--home", default=None, help="本地数据目录（默认 ~/.interview-memory-agent 或 IMA_HOME）")
+
+
+def _card_to_markdown(card: MemoryCard) -> str:
+    lines = [f"# {card.title() or card.id}", "",
+             f"- id: `{card.id}`", f"- type: `{card.type}`", f"- source: `{card.source}`",
+             f"- created_at: `{card.created_at}`", ""]
+    if card.topics:
+        lines += ["**主题**：" + "、".join(card.topics), ""]
+    for heading, key in (("问题", "questions"), ("回答", "answers"), ("反馈", "feedback"), ("薄弱点", "weak_points")):
+        items = getattr(card, key)
+        if items:
+            lines.append(f"## {heading}")
+            lines.extend(f"- {item}" for item in items)
+            lines.append("")
+    if card.raw_text:
+        lines += ["## 原文", "", card.raw_text, ""]
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def cmd_add(args: argparse.Namespace) -> int:
+    store = MemoryStore(home=args.home)
+    if args.file:
+        card = parse_import_file(args.file)
+    else:
+        card = MemoryCard(id=new_memory_id(), type=args.type or "interview_record")
+    if args.type:
+        card.type = args.type
+        card.__post_init__()
+    for field in ("company", "role", "round"):
+        value = getattr(args, field)
+        if value:
+            setattr(card, field, value)
+    topics = _split_values(args.topic)
+    if topics:
+        card.topics = topics
+    if args.question:
+        card.questions = list(args.question)
+    if args.answer:
+        card.answers = list(args.answer)
+    if args.feedback:
+        card.feedback = list(args.feedback)
+    if args.weak_point:
+        card.weak_points = list(args.weak_point)
+    if args.raw_text:
+        card.raw_text = args.raw_text
+    if args.source:
+        card.source = args.source
+        card.__post_init__()
+    store.add(card)
+    print(f"Created {card.id}: {card.title()}")
+    print(f"  topics: {', '.join(card.topics) or '-'}")
+    print(f"  questions: {len(card.questions)}, feedback: {len(card.feedback)}, weak_points: {len(card.weak_points)}")
+    return 0
+
+
+def cmd_list(args: argparse.Namespace) -> int:
+    store = MemoryStore(home=args.home)
+    cards = store.list(type=args.type, company=args.company, limit=args.limit)
+    if not cards:
+        print("No memories found.")
+        return 0
+    print(f"{'ID':<32} {'TYPE':<18} {'TITLE':<36} {'Q':>2} {'W':>2}")
+    for card in cards:
+        title = card.title()[:34]
+        print(f"{card.id:<32} {card.type:<18} {title:<36} {len(card.questions):>2} {len(card.weak_points):>2}")
+    return 0
+
+
+def cmd_show(args: argparse.Namespace) -> int:
+    store = MemoryStore(home=args.home)
+    card = store.get(args.id)
+    if card is None:
+        print(f"Memory not found: {args.id}", file=sys.stderr)
+        return 1
+    print(json.dumps(card.to_dict(), ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_search(args: argparse.Namespace) -> int:
+    store = MemoryStore(home=args.home)
+    retriever = HybridRetriever(store)
+    results = retriever.search(args.query, k=args.k, type=args.type)
+    if not results:
+        print("No results.")
+        return 0
+    for i, result in enumerate(results, 1):
+        print(f"{i}. [{result.score:.3f}] {result.card.id} — {result.card.title()}")
+        print("   " + " | ".join(result.reasons))
+    return 0
+
+
+def cmd_mock(args: argparse.Namespace) -> int:
+    store = MemoryStore(home=args.home)
+    backend = create_backend(args.backend, allow_cloud=args.allow_cloud, model=args.model, source=args.source)
+    print(generate_mock_interview(store, role=args.role, round_name=args.round, focus=args.focus,
+                                  count=args.count, backend=backend))
+    return 0
+
+
+def cmd_review(args: argparse.Namespace) -> int:
+    store = MemoryStore(home=args.home)
+    backend = create_backend(args.backend, allow_cloud=args.allow_cloud, model=args.model, source=args.source)
+    output, new_card = review_interview(store, args.id, backend=backend, save=args.save)
+    print(output)
+    if new_card:
+        print(f"\nSaved review as {new_card.id}")
+    return 0
+
+
+def cmd_plan(args: argparse.Namespace) -> int:
+    store = MemoryStore(home=args.home)
+    backend = create_backend(args.backend, allow_cloud=args.allow_cloud, model=args.model, source=args.source)
+    print(build_weekly_plan(store, days=args.days, backend=backend))
+    return 0
+
+
+def cmd_export(args: argparse.Namespace) -> int:
+    store = MemoryStore(home=args.home)
+    cards = store.list()
+    out = Path(args.output).expanduser()
+    out.mkdir(parents=True, exist_ok=True)
+    if args.format == "json":
+        path = out / "memories.json"
+        path.write_text(json.dumps([c.to_dict() for c in cards], ensure_ascii=False, indent=2), encoding="utf-8")
+        print(f"Exported {len(cards)} memories to {path}")
+        return 0
+    index = [f"# Interview Memory Export", "", f"Total: {len(cards)}", ""]
+    for card in cards:
+        filename = f"{card.id}.md"
+        (out / filename).write_text(_card_to_markdown(card), encoding="utf-8")
+        index.append(f"- [{card.title() or card.id}]({filename}) — `{card.type}` — {card.created_at}")
+    (out / "index.md").write_text("\n".join(index) + "\n", encoding="utf-8")
+    print(f"Exported {len(cards)} memories to {out / 'index.md'}")
+    return 0
+
+
+def cmd_delete(args: argparse.Namespace) -> int:
+    store = MemoryStore(home=args.home)
+    card = store.get(args.id)
+    if card is None:
+        print(f"Memory not found: {args.id}", file=sys.stderr)
+        return 1
+    if not args.yes:
+        answer = input(f"Delete {card.id} ({card.title()})? [y/N] ").strip().lower()
+        if answer not in {"y", "yes"}:
+            print("Cancelled.")
+            return 0
+    store.delete(args.id)
+    print(f"Deleted {args.id}")
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="ima", description="Interview Memory Agent — 本地优先的个人面试记忆与 Agent")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p = sub.add_parser("add", help="添加一条面试记忆")
+    _add_home(p)
+    p.add_argument("--file", help="导入 Markdown 或 JSON 文件")
+    p.add_argument("--type", default=None, help="interview_record / question_card / review / job_note / skill_profile")
+    p.add_argument("--company", default="")
+    p.add_argument("--role", default="")
+    p.add_argument("--round", default="")
+    p.add_argument("--topic", action="append", default=[])
+    p.add_argument("--question", action="append", default=[])
+    p.add_argument("--answer", action="append", default=[])
+    p.add_argument("--feedback", action="append", default=[])
+    p.add_argument("--weak-point", action="append", default=[])
+    p.add_argument("--raw-text", default="")
+    p.add_argument("--source", default=None)
+    p.set_defaults(func=cmd_add)
+
+    p = sub.add_parser("list", help="列出记忆")
+    _add_home(p)
+    p.add_argument("--type", default=None)
+    p.add_argument("--company", default=None)
+    p.add_argument("--limit", type=int, default=50)
+    p.set_defaults(func=cmd_list)
+
+    p = sub.add_parser("show", help="查看一条记忆")
+    _add_home(p)
+    p.add_argument("id")
+    p.set_defaults(func=cmd_show)
+
+    p = sub.add_parser("search", help="检索记忆")
+    _add_home(p)
+    p.add_argument("query")
+    p.add_argument("--k", type=int, default=5)
+    p.add_argument("--type", default=None)
+    p.set_defaults(func=cmd_search)
+
+    p = sub.add_parser("mock", help="生成模拟面试题")
+    _add_home(p)
+    p.add_argument("--role", default="")
+    p.add_argument("--round", default="")
+    p.add_argument("--focus", default="")
+    p.add_argument("--count", type=int, default=5)
+    p.add_argument("--backend", choices=["offline", "lazyllm"], default=None)
+    p.add_argument("--allow-cloud", action="store_true")
+    p.add_argument("--model", default=None)
+    p.add_argument("--source", default=None)
+    p.set_defaults(func=cmd_mock)
+
+    p = sub.add_parser("review", help="复盘一次面试")
+    _add_home(p)
+    p.add_argument("id")
+    p.add_argument("--save", action="store_true", help="把复盘保存为一条 review 记忆")
+    p.add_argument("--backend", choices=["offline", "lazyllm"], default=None)
+    p.add_argument("--allow-cloud", action="store_true")
+    p.add_argument("--model", default=None)
+    p.add_argument("--source", default=None)
+    p.set_defaults(func=cmd_review)
+
+    p = sub.add_parser("plan", help="生成复习计划")
+    _add_home(p)
+    p.add_argument("--days", type=int, default=7)
+    p.add_argument("--backend", choices=["offline", "lazyllm"], default=None)
+    p.add_argument("--allow-cloud", action="store_true")
+    p.add_argument("--model", default=None)
+    p.add_argument("--source", default=None)
+    p.set_defaults(func=cmd_plan)
+
+    p = sub.add_parser("export", help="导出全部记忆")
+    _add_home(p)
+    p.add_argument("--format", choices=["markdown", "json"], default="markdown")
+    p.add_argument("--output", default="./interview-memory-export")
+    p.set_defaults(func=cmd_export)
+
+    p = sub.add_parser("delete", help="删除一条记忆")
+    _add_home(p)
+    p.add_argument("id")
+    p.add_argument("--yes", action="store_true")
+    p.set_defaults(func=cmd_delete)
+
+    return parser
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    try:
+        return args.func(args)
+    except (ValueError, KeyError, FileNotFoundError, PrivacyError, BackendError) as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
